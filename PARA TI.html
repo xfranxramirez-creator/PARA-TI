@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una carta para ti - Franx</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#09030a;
+ color:white;
+ font-family:Georgia,serif;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+
+/* PRESENTACIÓN (LLUVIA TE AMO + EXPLOSIONES) */
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:#000;
+ overflow:hidden;
+ cursor:pointer;
+ transition:opacity .7s ease, visibility .7s ease;
+}
+
+#intro.fade-out{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+#introCanvas{
+ display:block;
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:1;
+}
+
+.intro-overlay{
+ position:relative;
+ z-index:2;
+ width:100%;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:24px;
+ padding:20px;
+ pointer-events:none;
+}
+
+.intro-title{
+ font-family:'Courier New',monospace;
+ color:#ffd6e7;
+ font-size:clamp(2rem, 6vw, 3.4rem);
+ text-align:center;
+ opacity:.35;
+ text-shadow:0 0 12px #ffffff, 0 0 24px #ffcce3;
+ animation:pulse 3s infinite;
+}
+
+.intro-btn{
+ pointer-events:auto;
+ border:1px solid #ffd6e7;
+ border-radius:30px;
+ padding:14px 28px;
+ font-size:17px;
+ font-family:Georgia,serif;
+ cursor:pointer;
+ background:rgba(255,214,231,.16);
+ color:#fff5f9;
+ backdrop-filter:blur(6px);
+ box-shadow:0 0 22px rgba(255,204,227,.35);
+ transition:.3s;
+}
+
+.intro-btn:hover{
+ transform:scale(1.06);
+ background:rgba(255,214,231,.28);
+}
+
+@keyframes pulse{
+ 0%,100%{transform:scale(1);opacity:.22}
+ 50%{transform:scale(1.08);opacity:.55}
+}
+
+/* CARTA */
+#flowers{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:0;
+ pointer-events:none;
+}
+
+.screen{
+ position:relative;
+ z-index:2;
+ min-height:100vh;
+ display:none;
+ justify-content:center;
+ align-items:center;
+ padding:25px 15px;
+}
+
+.screen.active{display:flex}
+
+.card{
+ width:100%;
+ max-width:450px;
+ padding:30px 23px;
+ text-align:center;
+ border:1px solid #ff65ae;
+ border-radius:25px;
+ background:rgba(15,4,13,.82);
+ box-shadow:0 0 35px #ff268755;
+ backdrop-filter:blur(10px);
+ animation:appear 1s ease;
+}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+h1{
+ color:#ff91c5;
+ font-size:30px;
+}
+
+p{
+ line-height:1.8;
+ font-size:16px;
+}
+
+button{
+ border:1px solid #ff8dbd;
+ border-radius:30px;
+ padding:14px 25px;
+ margin:8px 4px;
+ font-size:17px;
+ cursor:pointer;
+ transition:.3s;
+}
+
+button:hover{transform:scale(1.05)}
+
+.yes{
+ background:linear-gradient(120deg,#ff2385,#bd1459);
+ color:white;
+ box-shadow:0 0 18px #ff2785;
+}
+
+.no{
+ background:#21151d;
+ color:white;
+}
+
+.continue{
+ background:#ff398c;
+ color:white;
+ font-weight:bold;
+}
+
+.signature{
+ color:#ff9bc5;
+ font-style:italic;
+ margin-top:25px;
+}
+
+.phone{
+ display:inline-block;
+ padding:14px 22px;
+ background:#d82d78;
+ color:white;
+ border-radius:30px;
+ text-decoration:none;
+ font-size:19px;
+ font-weight:bold;
+}
+
+.hidden{display:none!important}
+
+.music{
+ background:transparent;
+ color:#ff9bc5;
+ font-size:14px;
+}
+
+.small{color:#ffb5d3;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<!-- PRESENTACIÓN -->
+<div id="intro">
+ <canvas id="introCanvas"></canvas>
+ <div class="intro-overlay">
+  <div class="intro-title">TE AMO 💖</div>
+  <button class="intro-btn" onclick="enterLetter()">Ver sorpresa ✨</button>
+ </div>
+</div>
+
+<canvas id="flowers"></canvas>
+
+<!-- PRIMERA HOJA / CARÁTULA -->
+<section id="first" class="screen active">
+ <div class="card">
+
+  <h1>Una sorpresa para ti</h1>
+
+  <p>
+   Hay cosas bonitas que comienzan con un pequeño detalle...
+  </p>
+
+  <p style="color:#ff9bc5">
+   Hoy quiero regalarte un momento especial. ❤️
+  </p>
+
+  <p>
+   Deja que las flores te den la bienvenida.
+  </p>
+
+  <button class="continue" onclick="nextPage()">
+   Abrir mi carta ❤️
+  </button>
+
+  <p class="small">
+   Una pequeña sorpresa de Franx
+  </p>
+
+ </div>
+</section>
+
+<!-- SEGUNDA HOJA -->
+<section id="second" class="screen">
+ <div class="card">
+
+  <div style="font-size:35px">💌</div>
+
+  <div id="letter">
+
+   <h1>Una pequeña carta para ti</h1>
+
+   <p>
+    Me gustaría tener la oportunidad de conversar contigo,
+    saber más de ti, conocer tus gustos y descubrir qué bonita
+    persona hay detrás de esa sonrisa.
+   </p>
+
+   <p>
+    No sé si esto termine en una bonita amistad o en algo más,
+    pero creo que las cosas bonitas comienzan con un simple saludo.
+   </p>
+
+   <h2 style="color:#ff91bd">
+    ¿Me permitirías conocerte?
+   </h2>
+
+   <button class="yes" onclick="accept()">
+    Sí ❤️
+   </button>
+
+   <button class="no" onclick="reject()">
+    No 💔
+   </button>
+
+   <div class="signature">
+    Con cariño,<br>
+    Un chico que se animó a escribirte.<br>
+    <strong>Franx ❤️</strong>
+   </div>
+
+  </div>
+
+  <!-- RESPUESTA SI -->
+  <div id="accepted" class="hidden">
+
+   <h1>¡Qué bonito que hayas dicho que sí! 🥹❤️</h1>
+
+   <p>
+    La verdad, me llamaste la atención y me dieron ganas de conocerte.
+    No sé mucho de ti, pero me gustaría empezar por una simple conversación.
+   </p>
+
+   <p>
+    No quiero apresurar nada, solo quiero que hablemos,
+    nos conozcamos y veamos qué pasa.
+   </p>
+
+   <p>
+    Y bueno… ya que aceptaste, no me dejes hablando solo jajaja. 😂❤️
+   </p>
+
+   <p><b>Si te animas, escríbeme:</b></p>
+
+   <a class="phone"
+    href="https://wa.me/51953152355"
+    target="_blank">
+    WhatsApp: 953 152 355
+   </a>
+
+   <p>¡Me gustaría conocerte! ❤️</p>
+
+  </div>
+
+  <!-- RESPUESTA NO -->
+  <div id="rejected" class="hidden">
+
+   <h1>Una pequeña pregunta ❤️</h1>
+
+   <p id="noMessage"></p>
+
+   <p class="small" id="attempt"></p>
+
+   <button class="yes" id="another" onclick="nextMessage()">
+    Leer otro mensaje ❤️
+   </button>
+
+   <button class="no" onclick="finish()">
+    Mantener mi decisión
+   </button>
+
+  </div>
+
+  <!-- DESPEDIDA -->
+  <div id="goodbye" class="hidden">
+
+   <h1>Gracias por leerme ❤️</h1>
+
+   <p>
+    No te preocupes, está todo bien. 😊
+    Gracias por tomarte el tiempo de leer mi carta.
+   </p>
+
+   <p>
+    No pasa nada, respeto tu decisión.
+    Solo quería intentarlo porque me pareciste
+    una chica interesante.
+   </p>
+
+   <p>
+    Que tengas un bonito día.
+    Cuídate mucho. ❤️
+   </p>
+
+   <div class="signature">Franx</div>
+
+  </div>
+
+  <button class="music" onclick="toggleMusic()" id="musicBtn">
+   🎵 Activar música
+  </button>
+
+ </div>
+</section>
+
+<audio id="audio" loop preload="auto"></audio>
+
+<script>
+/* MÚSICA POR ESCENA */
+const tracks = {
+ intro: "123.mp3",
+ letter: "1234.mp3",
+ yes: "SI.mp3",
+ no: "NO.mp3"
+};
+
+let currentTrack = null;
+let musicEnabled = false;
+let fadeTimer = null;
+
+function setMusicTrack(sceneKey, forcePlay = false){
+ const src = tracks[sceneKey];
+ if(!src) return;
+
+ if(forcePlay) musicEnabled = true;
+
+ const audio = document.getElementById("audio");
+ const btn = document.getElementById("musicBtn");
+
+ clearInterval(fadeTimer);
+
+ const playNow = () => {
+  audio.pause();
+  audio.src = src;
+  audio.load();
+  audio.volume = 1;
+  currentTrack = src;
+
+  audio.play().then(() => {
+   if(btn) btn.textContent = "⏸ Pausar música";
+  }).catch((err) => {
+   console.warn("Error reproduciendo:", src, err);
+   if(btn) btn.textContent = "🎵 Activar música";
+  });
+ };
+
+ if(!musicEnabled && !forcePlay) return;
+ playNow();
+}
+
+function toggleMusic(){
+ const audio = document.getElementById("audio");
+ const btn = document.getElementById("musicBtn");
+
+ if(audio.paused){
+  const isIntroVisible = !document.getElementById("intro").classList.contains("fade-out");
+  const isYesVisible = !document.getElementById("accepted").classList.contains("hidden");
+  const isNoVisible =
+   !document.getElementById("rejected").classList.contains("hidden") ||
+   !document.getElementById("goodbye").classList.contains("hidden");
+
+  const scene = isIntroVisible ? "intro" : isYesVisible ? "yes" : isNoVisible ? "no" : "letter";
+  setMusicTrack(scene, true);
+ }else{
+  musicEnabled = false;
+  clearInterval(fadeTimer);
+  audio.pause();
+  if(btn) btn.textContent = "🎵 Activar música";
+ }
+}
+
+/* PRESENTACIÓN: LLUVIA + EXPLOSIONES PEQUEÑAS + RÁFAGA DENSA */
+const introEl = document.getElementById("intro");
+const introCanvas = document.getElementById("introCanvas");
+const ictx = introCanvas.getContext("2d");
+
+const pastelColors = ["#ffffff", "#fff5f9", "#ffe8f1", "#ffd6e7", "#ffcce3", "#ffb6d5"];
+const introFontSize = 14;
+let introColumns = 0;
+let introDrops = [];
+let introHearts = [];
+let introFireworks = [];
+let introRunning = true;
+
+function resizeIntro(){
+ introCanvas.width = window.innerWidth;
+ introCanvas.height = window.innerHeight;
+ introColumns = Math.max(1, Math.floor(introCanvas.width / (introFontSize * 4)));
+ introDrops = new Array(introColumns).fill(1);
+}
+resizeIntro();
+
+function createIntroHeart(){
+ introHearts.push({
+  x: Math.random() * introCanvas.width,
+  y: introCanvas.height + 20,
+  size: 13 + Math.random() * 7,
+  speed: 1 + Math.random() * 1.4,
+  opacity: 0.45 + Math.random() * 0.5
+ });
+}
+
+function createIntroExplosion(cx, cy){
+ const count = 75 + Math.floor(Math.random() * 35);
+ const x = cx ?? (Math.random() * introCanvas.width * 0.8 + introCanvas.width * 0.1);
+ const y = cy ?? (Math.random() * introCanvas.height * 0.5 + introCanvas.height * 0.1);
+ for(let i = 0; i < count; i++){
+  const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+  const speed = Math.random() * 5.5 + 1.8;
+  introFireworks.push({
+   x, y,
+   dx: Math.cos(angle) * speed,
+   dy: Math.sin(angle) * speed,
+   alpha: 1,
+   color: pastelColors[Math.floor(Math.random() * pastelColors.length)],
+   text: i % 3 === 0 ? "TE AMO" : null,
+   size: 8 + Math.floor(Math.random() * 3)
+  });
+ }
+}
+
+function createIntroFirework(cx, cy){
+ const count = 35 + Math.floor(Math.random() * 30);
+ const x = cx ?? (Math.random() * introCanvas.width);
+ const y = cy ?? (Math.random() * introCanvas.height * 0.5);
+ for(let i = 0; i < count; i++){
+  const angle = (Math.PI * 2 * i) / count;
+  const speed = Math.random() * 4.4 + 1.5;
+  introFireworks.push({
+   x, y,
+   dx: Math.cos(angle) * speed,
+   dy: Math.sin(angle) * speed,
+   alpha: 1,
+   color: pastelColors[Math.floor(Math.random() * pastelColors.length)]
+  });
+ }
+}
+
+introEl.addEventListener("click", (e) => {
+ if(!musicEnabled) setMusicTrack("intro", true);
+ if(!introRunning || e.target.closest(".intro-btn")) return;
+ for(let i = 0; i < 10; i++){
+  setTimeout(() => {
+   const offsetX = (Math.random() - 0.5) * 260;
+   const offsetY = (Math.random() - 0.5) * 180;
+   const x = Math.max(40, Math.min(introCanvas.width - 40, e.clientX + offsetX));
+   const y = Math.max(40, Math.min(introCanvas.height - 40, e.clientY + offsetY));
+   createIntroExplosion(x, y);
+   createIntroFirework(x, y);
+  }, i * 75);
+ }
+});
+
+setTimeout(() => { if(introRunning) createIntroExplosion(); }, 600);
+const introBurstInterval = setInterval(() => {
+ if(!introRunning) return;
+ createIntroExplosion();
+ createIntroFirework();
+}, 2400);
+
+const introInterval = setInterval(() => {
+ if(!introRunning) return;
+
+ ictx.fillStyle = "rgba(0, 0, 0, 0.06)";
+ ictx.fillRect(0, 0, introCanvas.width, introCanvas.height);
+
+ introHearts.forEach((h, idx) => {
+  ictx.globalAlpha = h.opacity;
+  ictx.font = `${h.size}px monospace`;
+  ictx.fillStyle = pastelColors[idx % 2 === 0 ? 0 : 3];
+  ictx.fillText("❤", h.x, h.y);
+  h.y -= h.speed;
+  if(h.y < -40) introHearts.splice(idx, 1);
+ });
+ ictx.globalAlpha = 1;
+
+ introFireworks.forEach((p, idx) => {
+  ictx.globalAlpha = p.alpha;
+  ictx.fillStyle = p.color;
+  if(p.text){
+   ictx.font = `bold ${p.size}px monospace`;
+   ictx.fillText(p.text, p.x, p.y);
+  }else{
+   ictx.beginPath();
+   ictx.arc(p.x, p.y, 1.9, 0, Math.PI * 2);
+   ictx.fill();
+  }
+  p.x += p.dx;
+  p.y += p.dy;
+  p.alpha -= 0.008;
+  if(p.alpha <= 0) introFireworks.splice(idx, 1);
+ });
+ ictx.globalAlpha = 1;
+
+ if(Math.random() > 0.94) createIntroHeart();
+ if(Math.random() > 0.975) createIntroFirework();
+
+ ictx.font = `${introFontSize}px monospace`;
+ for(let i = 0; i < introDrops.length; i++){
+  const x = i * introFontSize * 4;
+  const y = introDrops[i] * introFontSize;
+  ictx.fillStyle = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+  ictx.fillText("TE AMO", x, y);
+
+  if(y > introCanvas.height && Math.random() > 0.975) introDrops[i] = 0;
+  introDrops[i]++;
+ }
+}, 50);
+
+function enterLetter(){
+ introRunning = false;
+ clearInterval(introInterval);
+ clearInterval(introBurstInterval);
+ introEl.classList.add("fade-out");
+ setMusicTrack("letter", musicEnabled);
+ burst(45);
+}
+
+/* CAMBIO DE PANTALLAS */
+
+function nextPage(){
+ document.getElementById("first").classList.remove("active");
+ document.getElementById("second").classList.add("active");
+ setMusicTrack("letter", musicEnabled);
+ burst(40);
+}
+
+function show(id){
+ ["letter","accepted","rejected","goodbye"].forEach(x=>{
+  document.getElementById(x).classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+}
+
+/* RESPUESTA SI */
+
+function accept(){
+ show("accepted");
+ setMusicTrack("yes", true);
+
+ for(let i=0;i<5;i++){
+  setTimeout(()=>burst(35),i*450);
+ }
+}
+
+/* RESPUESTA NO */
+
+let count=0;
+
+const messages=[
+ "¿Segura? Me gustaría tener la oportunidad de conocerte. 😊",
+ "No pasa nada, todavía agradezco que hayas leído mi carta. ❤️",
+ "A veces una bonita amistad comienza con un saludo.",
+ "¿Me darías una oportunidad para conversar?",
+ "Está bien, respeto tu decisión. Gracias por leerme. ❤️"
+];
+
+function reject(){
+ count=0;
+ show("rejected");
+ setMusicTrack("no", true);
+ updateMessage();
+}
+
+function updateMessage(){
+ document.getElementById("noMessage").textContent=messages[count];
+ document.getElementById("attempt").textContent=
+ "Mensaje "+(count+1)+" de 5";
+
+ document.getElementById("another").style.display=
+ count===4?"none":"inline-block";
+}
+
+function nextMessage(){
+ count++;
+ if(count>=5){
+  finish();
+  return;
+ }
+ updateMessage();
+}
+
+function finish(){
+ show("goodbye");
+ setMusicTrack("no", musicEnabled);
+}
+
+/* ANIMACION DE FLORES CON CANVAS */
+
+const canvas=document.getElementById("flowers");
+const ctx=canvas.getContext("2d");
+
+let W,H;
+let falling=[];
+let blooms=[];
+let last=0;
+
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;
+ H=innerHeight;
+ resizeIntro();
+}
+window.addEventListener("resize",resize);
+resize();
+
+function flower(x,y,size,rotation,alpha=1){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(rotation);
+ ctx.globalAlpha=alpha;
+
+ const colors=[
+  "#ff9bc9","#ff65ad","#f72e91",
+  "#ffb5d9","#ed398d"
+ ];
+
+ for(let layer=0;layer<3;layer++){
+  const petals=12;
+  const radius=size*(.30+layer*.12);
+
+  for(let i=0;i<petals;i++){
+   ctx.save();
+   ctx.rotate(i*Math.PI*2/petals+layer*.20);
+   ctx.translate(0,-radius);
+
+   const grad=ctx.createRadialGradient(
+    0,-size*.12,1,0,0,size*.42
+   );
+   grad.addColorStop(0,"#fff0f7");
+   grad.addColorStop(.4,colors[(i+layer)%colors.length]);
+   grad.addColorStop(1,"#bd1459");
+
+   ctx.fillStyle=grad;
+   ctx.beginPath();
+   ctx.ellipse(0,0,size*.19,size*.39,0,0,Math.PI*2);
+   ctx.fill();
+   ctx.restore();
+  }
+ }
+
+ const center=ctx.createRadialGradient(
+  0,0,1,0,0,size*.15
+ );
+ center.addColorStop(0,"#fff5a8");
+ center.addColorStop(.5,"#ffb12d");
+ center.addColorStop(1,"#d95a1b");
+
+ ctx.fillStyle=center;
+ ctx.beginPath();
+ ctx.arc(0,0,size*.14,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function makePetal(x=Math.random()*W,y=-20){
+ return {
+  x,y,
+  size:4+Math.random()*7,
+  speed:1+Math.random()*2.5,
+  drift:Math.random()*1.5-.75,
+  angle:Math.random()*6,
+  spin:(Math.random()-.5)*.08
+ };
+}
+
+function drawPetal(p){
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.rotate(p.angle);
+
+ ctx.fillStyle="#ff72b1";
+ ctx.globalAlpha=.8;
+ ctx.beginPath();
+ ctx.ellipse(0,0,p.size,p.size*1.7,.3,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function burst(amount=25){
+ const x=W*.15+Math.random()*W*.7;
+ const y=H*.15+Math.random()*H*.7;
+
+ blooms.push({
+  x,y,
+  size:0,
+  max:35+Math.random()*30,
+  alpha:1,
+  rotation:Math.random()*6,
+  age:0
+ });
+
+ for(let i=0;i<amount;i++){
+  const angle=Math.random()*Math.PI*2;
+  const speed=2+Math.random()*5;
+
+  falling.push({
+   x,y,
+   size:3+Math.random()*6,
+   speed,
+   drift:Math.cos(angle)*speed,
+   angle,
+   spin:(Math.random()-.5)*.12,
+   vy:Math.sin(angle)*speed,
+   burst:true,
+   life:90+Math.random()*40
+  });
+ }
+}
+
+function animate(time){
+ ctx.clearRect(0,0,W,H);
+
+ if(time-last>110){
+  falling.push(makePetal());
+  last=time;
+ }
+
+ falling.forEach((p,i)=>{
+  p.x+=p.drift;
+  p.y+=p.burst?p.vy:p.speed;
+  p.angle+=p.spin;
+
+  if(p.burst){
+   p.vy+=.025;
+   p.life--;
+  }
+
+  drawPetal(p);
+
+  if(p.y>H+30 || p.life<0){
+   falling.splice(i,1);
+  }
+ });
+
+ blooms.forEach((b,i)=>{
+  b.age++;
+  b.size+=(b.max-b.size)*.09;
+
+  if(b.age>75)b.alpha-=.025;
+
+  flower(b.x,b.y,b.size,b.rotation,b.alpha);
+
+  if(b.alpha<=0)blooms.splice(i,1);
+ });
+
+ requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+setTimeout(()=>burst(40),500);
+setTimeout(()=>burst(35),2500);
+setTimeout(()=>burst(40),4500);
+
+setInterval(()=>{
+ if(document.getElementById("first").classList.contains("active")){
+  burst(25);
+ }
+},5000);
+</script>
+
+</body>
+</html>
